@@ -1,0 +1,13 @@
+.DS_Store
+
+# Build output
+bin/
+obj/
+
+# Runtime user data and updater workspace
+Data/*.json
+Data/screenshots/
+update/
+
+# Local publish metadata generated at the repository root
+/BUILD_INFO.json

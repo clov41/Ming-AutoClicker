@@ -1,0 +1,163 @@
+<UserControl x:Class="Ming_AutoClicker.Views.Macros.MacroListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:Ming_AutoClicker.Models"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:helpers="clr-namespace:Ming_AutoClicker.Helpers">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 工作台头部 -->
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <Border Background="{StaticResource HeroGradientBrush}" BorderBrush="{StaticResource BorderLightBrush}"
+                    BorderThickness="1" CornerRadius="15" Padding="16,11">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="22" ShadowDepth="2" Direction="270" Opacity="0.06" Color="#000000"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource MacroLibraryTitle}" FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="{DynamicResource MacroLibrarySubtitle}" Style="{StaticResource CaptionText}"
+                                   FontSize="11" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" CornerRadius="11" Background="#EAF4FF" BorderBrush="#C9E1FF"
+                            BorderThickness="1" Padding="10,4" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <TextBlock Foreground="{StaticResource PrimaryDarkBrush}" FontWeight="SemiBold" FontSize="12">
+                            <Run Text="{Binding Macros.Count, Mode=OneWay}"/><Run Text="{DynamicResource MacroLibraryCountSuffix}"/>
+                        </TextBlock>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 宏列表 -->
+        <ListBox Grid.Row="1"
+                 x:Name="MacroListBox"
+                 ItemsSource="{Binding Macros}"
+                 SelectedItem="{Binding SelectedMacro}"
+                 IsEnabled="{Binding IsNotExecuting}"
+                 AllowDrop="True"
+                 MouseDoubleClick="OnMacroDoubleClick"
+                 PreviewMouseLeftButtonDown="OnMacroListPreviewMouseLeftButtonDown"
+                 PreviewMouseMove="OnMacroListPreviewMouseMove"
+                 PreviewMouseLeftButtonUp="OnMacroListPreviewMouseLeftButtonUp"
+                 DragOver="OnMacroListDragOver"
+                 DragLeave="OnMacroListDragLeave"
+                 Drop="OnMacroListDrop"
+                 Style="{StaticResource ModernListBox}">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource CardListBoxItem}">
+                    <Setter Property="Padding" Value="12,10"/>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type models:MacroProfile}">
+                    <Grid Height="58">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 宏图标 -->
+                        <Border Width="40" Height="40" CornerRadius="12" VerticalAlignment="Center"
+                                Background="{StaticResource AccentSoftGradientBrush}" BorderBrush="#C9E1FF" BorderThickness="1">
+                            <iconPacks:PackIconPixelartIcons Kind="Playlist" Width="24" Height="24"
+                                                              Foreground="{StaticResource PrimaryBrush}"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+
+                        <!-- 宏信息 -->
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,8,0">
+                            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="MacroMetadata" Style="{StaticResource CaptionText}" FontSize="11"
+                                       Margin="0,4,0,0" TextWrapping="Wrap">
+                                <Run Text="{Binding Actions.Count, Mode=OneWay}"/>
+                                <Run Text="{DynamicResource MacroActionCountSuffix}"/>
+                                <Run Text=" · "/>
+                                <Run x:Name="MacroRunCount" Text="{Binding RunCountText, Mode=OneWay}"/>
+                                <Run Text=" · "/>
+                                <Run Text="{Binding UpdatedAt, StringFormat='{}{0:MM-dd&#160;HH:mm}'}"/>
+                            </TextBlock>
+                        </StackPanel>
+
+                        <!-- 操作按钮（仅选中时显示） -->
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <Button Content="{DynamicResource MacroEdit}" Style="{StaticResource GhostButton}" Padding="8,2" MinHeight="30" Margin="0,0,4,0"
+                                    helpers:PixelIcon.Kind="{x:Static iconPacks:PackIconPixelartIconsKind.Edit}"
+                                    Click="OnEditClick" Tag="{Binding}"
+                                    IsEnabled="{Binding DataContext.IsNotExecuting, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            <Button Content="{DynamicResource MacroItemHotkey}" Style="{StaticResource GhostButton}" Padding="8,2" MinHeight="30" Margin="0,0,4,0" Click="OnHotkeyClick"
+                                    helpers:PixelIcon.Kind="{x:Static iconPacks:PackIconPixelartIconsKind.Keyboard}"/>
+                            <Button Content="{DynamicResource MacroDuplicate}" Style="{StaticResource GhostButton}" Padding="8,2" MinHeight="30" Margin="0,0,4,0"
+                                    helpers:PixelIcon.Kind="{x:Static iconPacks:PackIconPixelartIconsKind.Copy}"
+                                    Command="{Binding DataContext.DuplicateMacroCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            <Button Content="{DynamicResource MacroDelete}" Style="{StaticResource DangerButton}" Padding="8,2" MinHeight="30"
+                                    helpers:PixelIcon.Kind="{x:Static iconPacks:PackIconPixelartIconsKind.Trash}"
+                                    Command="{Binding DataContext.DeleteMacroCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <helpers:PixelBorder x:Name="MacroFooter" Grid.Row="2" Style="{StaticResource PageActionFooter}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="40"/>
+                    <RowDefinition Height="8"/>
+                    <RowDefinition Height="32"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.ColumnSpan="3"
+                        Content="{DynamicResource MacroCreate}"
+                        helpers:PixelIcon.Kind="{x:Static iconPacks:PackIconPixelartIconsKind.AddBox}"
+                        Style="{StaticResource PrimaryButton}"
+                        Command="{Binding CreateMacroCommand}"/>
+
+                <TextBlock Grid.Row="2"
+                           Text="{Binding MacroHotkeyHintText}"
+                           Style="{StaticResource CaptionText}" TextWrapping="Wrap"
+                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <Button Grid.Row="2" Grid.Column="1"
+                        Content="{DynamicResource MacroStart}"
+                        helpers:PixelIcon.Kind="{x:Static iconPacks:PackIconPixelartIconsKind.Play}"
+                        Style="{StaticResource SuccessButton}"
+                        MinWidth="96" MinHeight="32" Padding="12,0" Margin="0,0,8,0"
+                        Command="{Binding StartMacroCommand}"/>
+                <Button Grid.Row="2" Grid.Column="2"
+                        Content="{DynamicResource MacroStop}"
+                        helpers:PixelIcon.Kind="{x:Static iconPacks:PackIconPixelartIconsKind.DebugStop}"
+                        Style="{StaticResource DangerButton}"
+                        MinWidth="96" MinHeight="32" Padding="12,0"
+                        Command="{Binding StopMacroCommand}"/>
+            </Grid>
+        </helpers:PixelBorder>
+    </Grid>
+</UserControl>
