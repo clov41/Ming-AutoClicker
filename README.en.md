@@ -15,7 +15,7 @@
 
 Ming AutoClicker is a WPF and OpenCV desktop automation tool with continuous clicking, mouse and keyboard recording/playback, editable macros, image recognition, coordinate clicks, and per-item global hotkeys.
 
-Current version: **v1.2.0 (modified derivative)** · [GitHub repository](https://github.com/clov41/Ming-AutoClicker)
+Current version: **v1.2.0 (modified derivative)** · [GitHub repository](https://github.com/clov41/Ming-AutoClicker) · [Download the latest release](https://github.com/clov41/Ming-AutoClicker/releases/latest)
 
 </div>
 
@@ -74,6 +74,13 @@ Current version: **v1.2.0 (modified derivative)** · [GitHub repository](https:/
 - Eight handles for adjusting the selection
 - Live selection dimensions
 
+### Low Overhead & Power-Saving Operation
+
+- Parallel multi-scale image matching, cached template/scale data, and reused capture buffers reduce repeated computation and screen-copy overhead
+- **Measured on this machine (1920×1080, 96×80 template, Release build)**: typical match: original 89.7–93.2 ms → 39 ms cold / 24 ms cached (about 2.3–3.7×); 1.33× scaled target: original 241–1372 ms and failed → 33 ms and found (about 7–42×); absent target: original 243–1376 ms → 39 ms cold / 21 ms cached (about 6–65×). Actual gains vary with resolution, template size, and scene
+- Each search has a 10-second time budget, while lower repeated computation keeps CPU and battery use down during long sessions
+- Suitable for long or overnight sessions in Windows power-saving mode; actual power use varies with display settings, search region, scale range, and system policy
+
 ### Modern Light UI
 
 - Light macOS / Fluent-style theme with consistent canvas, cards, buttons, lists, and scrollbars
@@ -121,7 +128,7 @@ Change the interface language and configure the global start/stop hotkey. The sa
 
 - Windows 11 (Windows 10 is best-effort and is not part of the supported test matrix)
 - Self-contained .NET 10 build; installing a separate runtime is not required
-- Download the latest ZIP package from [GitHub Releases](https://github.com/vigosss/AutoMouseClicker/releases)
+- Download the latest ZIP package from [GitHub Releases](https://github.com/clov41/Ming-AutoClicker/releases)
 - Extract the complete archive, then run `Ming-AutoClicker.exe`
 - Global hotkeys or simulated mouse input may require running the application as administrator in some environments
 - Locking the screen, a UAC prompt or Ctrl+Alt+Del switches Windows to the secure desktop, which also rejects mouse input. That state clears itself: the app pauses, waits, and continues once you are back on the desktop
@@ -253,6 +260,10 @@ Supported hotkeys are `F1`–`F12`, or `Ctrl` / `Alt` / `Shift` combined with a 
 
 ### v1.2.0
 
+- **Derivative edition**: extended the per-attempt image-search budget from 5 to 10 seconds; “Skip the failed step instead of stopping” turns unfinished searches, missing targets, window-binding issues, and other failures into a skipped step; when multiple windows match a bound window, all matching windows are closed and the macro restarts from step one.
+- **Performance and power**: parallel image matching, cached template/scale data, and reused capture buffers lower CPU and battery usage for long or overnight sessions in Windows power-saving mode. Measured on 1920×1080 against the original implementation: about 2.3–3.7× in typical matches and up to about 65× in scaled/absent cases with cache hits.
+- **UI refresh**: light macOS / Fluent-style interface with drag-and-drop ordering for macros and editor steps.
+- **Release note**: GPL-3.0 derivative of vigosss/AutoMouseClicker; release packages include LICENSE, THIRD_PARTY_NOTICES.md, SOURCE_INFORMATION.md, and BUILD_INFO.json. See SOURCE_INFORMATION.md for third-party native dependency source notes and outstanding checks.
 - Added Find color. Pick a color across multiple displays, search with an RGB tolerance, and click the matching pixel or move the pointer to it.
 - Macros can call another macro and return, or jump directly to it. Startup checks flag missing targets, invalid steps and unpaired loop blocks.
 - Find image now supports moving the pointer to a match. Both image and color searches can stop the macro, skip the step, or end the current round when the target is missing.

@@ -52,7 +52,8 @@ if ((Get-Command git -ErrorAction SilentlyContinue) -and (Test-Path -LiteralPath
     }
 }
 
-$repository = 'https://github.com/vigosss/AutoMouseClicker'
+$repositorySlug = if ($env:GITHUB_REPOSITORY) { $env:GITHUB_REPOSITORY } else { 'clov41/Ming-AutoClicker' }
+$repository = "https://github.com/$repositorySlug"
 $buildReused = [bool]::Parse($NoBuild)
 if ($buildReused) {
     # A previous binary may not correspond to the current checkout.
@@ -62,7 +63,7 @@ if ($buildReused) {
 $sourceArchive = $null
 if ($commit -and $dirty -eq $false -and
     $env:GITHUB_ACTIONS -eq 'true' -and
-    $env:GITHUB_REPOSITORY -eq 'vigosss/AutoMouseClicker' -and
+    $env:GITHUB_REPOSITORY -eq $repositorySlug -and
     $env:GITHUB_SHA -eq $commit) {
     # A clean local commit alone does not prove that it exists on GitHub.
     $sourceArchive = "$repository/archive/$commit.zip"
